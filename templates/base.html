@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Game Store - Магазин видеоигр{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% if user.is_authenticated and user.theme == 'dark' %}dark-theme{% endif %}">
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="/" class="navbar-brand">Game<span>Store</span></a>
+            <ul class="nav-links">
+                <li><a href="/">Каталог</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'cart' %}">Корзина</a></li>
+                    <li><a href="{% url 'orders' %}">Мои заказы</a></li>
+                    <li><a href="{% url 'profile' %}">Профиль</a></li>
+                    <li><a href="{% url 'logout' %}">Выйти</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Войти</a></li>
+                    <li><a href="{% url 'register' %}">Регистрация</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="container">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-section">
+                <h3>GameStore</h3>
+                <p>Лучшие видеоигры по лучшим ценам. Огромный выбор игр для всех платформ.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Платформы</h3>
+                <ul class="footer-links">
+                    <li><a href="?platform=pc">PC</a></li>
+                    <li><a href="?platform=ps5">PlayStation 5</a></li>
+                    <li><a href="?platform=xbox">Xbox Series X/S</a></li>
+                    <li><a href="?platform=switch">Nintendo Switch</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Жанры</h3>
+                <ul class="footer-links">
+                    <li><a href="?genre=1">Экшен</a></li>
+                    <li><a href="?genre=2">RPG</a></li>
+                    <li><a href="?genre=3">Стратегия</a></li>
+                    <li><a href="?genre=4">Приключения</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="container" style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #4a5568;">
+            <p>&copy; 2026 GameStore. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}
+    {% endblock %}
+</body>
+</html>

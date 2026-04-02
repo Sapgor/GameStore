@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Каталог игр - GameStore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🎮 Каталог видеоигр</h1>
+    <p>Найдите свою следующую любимую игру</p>
+</div>
+
+<!-- Фильтры -->
+<div class="filters card">
+    <div class="card-body">
+        <form id="filter-form" method="GET">
+            <div class="row">
+                <div class="col-3">
+                    <div class="form-group">
+                        <label class="form-label">Платформа</label>
+                        <select name="platform" class="form-control" onchange="this.form.submit()">
+                            <option value="">Все платформы</option>
+                            <option value="pc" {% if request.GET.platform == 'pc' %}selected{% endif %}>PC</option>
+                            <option value="ps5" {% if request.GET.platform == 'ps5' %}selected{% endif %}>PlayStation 5</option>
+                            <option value="xbox" {% if request.GET.platform == 'xbox' %}selected{% endif %}>Xbox Series X/S</option>
+                            <option value="switch" {% if request.GET.platform == 'switch' %}selected{% endif %}>Nintendo Switch</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="form-group">
+                        <label class="form-label">Жанр</label>
+                        <select name="genre" class="form-control" onchange="this.form.submit()">
+                            <option value="">Все жанры</option>
+                            {% for genre in genres %}
+                                <option value="{{ genre.id }}" {% if request.GET.genre == genre.id|stringformat:"i" %}selected{% endif %}>
+                                    {{ genre.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="form-group">
+                        <label class="form-label">Цена до</label>
+                        <input type="number" name="max_price" class="form-control"
+                               value="{{ request.GET.max_price }}"
+                               placeholder="Максимальная цена"
+                               onchange="this.form.submit()">
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="form-group">
+                        <label class="form-label">Поиск</label>
+                        <input type="text" name="search" class="form-control"
+                               value="{{ request.GET.search }}"
+                               placeholder="Поиск по названию...">
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: right; margin-top: 15px;">
+                <button type="submit" class="btn btn-secondary">Применить фильтры</button>
+                <a href="/" class="btn btn-sm" style="background-color: #e2e8f0; color: #2d3748;">Сбросить</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Каталог игр -->
+{% if games %}
+    <div class="games-grid row">
+        {% for game in games %}
+            <div class="col-3">
+                <div class="card game-card">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ game.title }}</h3>
+                        <p class="card-text"><strong>Разработчик:</strong> {{ game.developer.name }}</p>
+                        <p class="card-text"><strong>Жанры:</strong>
+                            {% for genre in game.genres.all %}
+                                <span style="background-color: #f7fafc; padding: 3px 8px; border-radius: 4px; margin-right: 5px;">
+                                    {{ genre.name }}
+                                </span>
+                            {% endfor %}
+                        </p>
+                        <p class="card-text"><strong>Дата выхода:</strong> {{ game.release_date|date:"d.m.Y" }}</p>
+                        <p class="card-text"><strong>Возраст:</strong> {{ game.age_rating }}+</p>
+                        <p class="card-text"><strong>Платформа:</strong>
+                            {% if game.platform == 'pc' %}PC
+                            {% elif game.platform == 'ps5' %}PlayStation 5
+                            {% elif game.platform == 'xbox' %}Xbox Series X/S
+                            {% elif game.platform == 'switch' %}Nintendo Switch
+                            {% endif %}
+                        </p>
+                        <hr>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 1.5rem; font-weight: 700; color: var(--primary-color);">
+                                ₽{{ game.price }}
+                            </span>
+                            <button class="btn btn-sm" onclick="addToCart({{ game.id }})">
+                                🛒 В корзину
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Пагинация -->
+    {% if is_paginated %}
+        <div style="text-align: center; margin-top: 30px;">
+            {% if page_obj.has_previous %}
+                <a href="?page=1" class="btn btn-sm">« Первая</a>
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm">Предыдущая</a>
+            {% endif %}
+
+            <span style="margin: 0 10px;">
+                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm">Следующая</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-sm">Последняя »</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% else %}
+    <div style="text-align: center; padding: 60px 20px; background-color: #f7fafc; border-radius: 12px;">
+        <h2>😔 Ничего не найдено</h2>
+        <p>Попробуйте изменить фильтры или поиск</p>
+        <a href="/" class="btn">Сбросить фильтры</a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function addToCart(gameId) {
+    window.location.href = `/cart/add/${gameId}/`;
+}
+</script>
+{% endblock %}

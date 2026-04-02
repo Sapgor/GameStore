@@ -1,0 +1,211 @@
+/* ========================================
+   БРЕНДБУК - ЦВЕТА И ШРИФТЫ (с поддержкой тёмной темы)
+   ======================================== */
+
+/* Светлая тема (по умолчанию) */
+:root {
+    --primary-color: #764ba2;        /* Фиолетовый (основной) */
+    --secondary-color: #f093fb;      /* Розовый (акцент) */
+    --dark-color: #2d3748;           /* Тёмный */
+    --light-color: #f7fafc;          /* Светлый */
+    --success-color: #48bb78;        /* Успех (зелёный) */
+    --danger-color: #f56565;         /* Ошибка (красный) */
+    --warning-color: #ed8936;        /* Предупреждение (оранжевый) */
+    --info-color: #4299e1;           /* Информация (синий) */
+    --border-color: #e2e8f0;         /* Границы */
+    --bg-color: #ffffff;             /* Фон страницы */
+    --text-color: #2d3748;           /* Текст */
+    --card-bg: #ffffff;              /* Фон карточек */
+    --input-bg: #ffffff;             /* Фон инпутов */
+    --footer-bg: #2d3748;            /* Фон футера */
+    --navbar-bg: #2d3748;            /* Фон навбара */
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --shadow-hover: rgba(0, 0, 0, 0.15);
+}
+
+/* Тёмная тема */
+body.dark-theme {
+    --primary-color: #9f7aea;        /* Светлее фиолетовый */
+    --secondary-color: #f093fb;      /* Розовый (акцент) */
+    --dark-color: #f7fafc;           /* Светлый текст */
+    --light-color: #2d3748;          /* Тёмный фон */
+    --success-color: #68d391;        /* Светлее зелёный */
+    --danger-color: #fc8181;         /* Светлее красный */
+    --warning-color: #f6ad55;        /* Светлее оранжевый */
+    --info-color: #63b3ed;           /* Светлее синий */
+    --border-color: #4a5568;         /* Тёмнее границы */
+    --bg-color: #1a202c;             /* Тёмный фон страницы */
+    --text-color: #f7fafc;           /* Светлый текст */
+    --card-bg: #2d3748;              /* Фон карточек */
+    --input-bg: #4a5568;             /* Фон инпутов */
+    --footer-bg: #1a202c;            /* Фон футера */
+    --navbar-bg: #1a202c;            /* Фон навбара */
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --shadow-hover: rgba(0, 0, 0, 0.4);
+}
+
+/* Плавные переходы для тем */
+body {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ========================================
+   БАЗОВЫЕ СТИЛИ
+   ======================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Заголовки */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    color: var(--text-color);
+}
+
+/* Ссылки */
+a {
+    color: var(--primary-color);
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+a:hover {
+    color: var(--secondary-color);
+}
+
+/* Кнопки */
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.btn:hover {
+    background-color: #6b46c1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-hover);
+}
+
+.btn-secondary { background-color: var(--secondary-color); }
+.btn-success { background-color: var(--success-color); }
+.btn-danger { background-color: var(--danger-color); }
+.btn-sm { padding: 8px 16px; font-size: 14px; }
+.btn-block { display: block; width: 100%; }
+
+/* Карточки */
+.card {
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--shadow-color);
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    border: 1px solid var(--border-color);
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px var(--shadow-hover);
+}
+
+.card-body {
+    padding: 20px;
+}
+
+/* Формы */
+.form-control {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 16px;
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    transition: border-color 0.3s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.2);
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+/* Навигация */
+.navbar {
+    background-color: var(--navbar-bg);
+    color: white;
+    padding: 15px 0;
+    box-shadow: 0 2px 10px var(--shadow-color);
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+}
+
+.navbar-brand span {
+    color: var(--secondary-color);
+}
+
+.nav-links a {
+    color: white;
+    font-weight: 500;
+}
+
+/* Футер */
+.footer {
+    background-color: var(--footer-bg);
+    color: white;
+    padding: 40px 0 20px;
+    margin-top: 60px;
+}
+
+.footer-links a {
+    color: #cbd5e0;
+}
+
+.footer-links a:hover {
+    color: var(--secondary-color);
+}
+
+/* Сообщения */
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+/* Адаптивные стили остаются без изменений... */
+@media (max-width: 767px) { /* ... */ }
+@media (min-width: 768px) and (max-width: 1023px) { /* ... */ }

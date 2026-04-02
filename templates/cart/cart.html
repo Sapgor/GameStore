@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Корзина - GameStore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🛒 Корзина покупок</h1>
+    <p>Ваш заказ готов к оформлению</p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div style="padding: 12px; border-radius: 8px; margin-bottom: 15px;
+                    background-color: {% if message.tags == 'error' %}#fed7d7{% else %}#c6f6d5{% endif %};
+                    color: {% if message.tags == 'error' %}#742a2a{% else %}#276749{% endif %};">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if cart.total_items > 0 %}
+    <!-- Содержимое корзины -->
+    <div class="cart-items card">
+        <div class="card-body">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border-color);">
+                        <th style="padding: 12px; text-align: left;">Игра</th>
+                        <th style="padding: 12px; text-align: center;">Цена</th>
+                        <th style="padding: 12px; text-align: center;">Количество</th>
+                        <th style="padding: 12px; text-align: center;">Сумма</th>
+                        <th style="padding: 12px; text-align: center;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 12px;">
+                                <strong>{{ item.game.title }}</strong><br>
+                                <small style="color: #718096;">{{ item.game.developer.name }}</small>
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                ₽{{ item.game.price }}
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                <form method="POST" action="{% url 'update_cart_item' item.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="number" name="quantity" value="{{ item.quantity }}"
+                                           min="1" max="{{ item.game.stock_quantity }}"
+                                           style="width: 60px; padding: 5px; text-align: center;"
+                                           onchange="this.form.submit()">
+                                </form>
+                            </td>
+                            <td style="padding: 12px; text-align: center; font-weight: bold;">
+                                ₽{{ item.total_price }}
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                <a href="{% url 'remove_from_cart' item.id %}"
+                                   style="color: var(--danger-color); text-decoration: none;"
+                                   onclick="return confirm('Удалить из корзины?')">
+                                    🗑️ Удалить
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Итоговая сумма -->
+    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+        <div>
+            <a href="{% url 'clear_cart' %}"
+               class="btn btn-danger"
+               onclick="return confirm('Очистить корзину?')">
+                🗑️ Очистить корзину
+            </a>
+            <a href="/" class="btn btn-secondary">Продолжить покупки</a>
+        </div>
+        <div style="text-align: right; background-color: #f7fafc; padding: 20px; border-radius: 8px; width: 300px;">
+            <h3 style="margin: 0 0 15px 0;">Итого:</h3>
+            <div style="font-size: 1.2rem; margin-bottom: 10px;">
+                Товаров: <strong>{{ cart.total_items }}</strong>
+            </div>
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary-color); margin-bottom: 20px;">
+                ₽{{ cart.total_price }}
+            </div>
+            <!-- ИСПРАВЛЕПКА ВЕДЕТ НА ПРАВИЛЬНЫЙ МАРШРУТ -->
+            <a href="{% url 'checkout' %}" class="btn btn-success btn-block">
+                💳 Оформить заказ
+            </a>
+        </div>
+    </div>
+
+{% else %}
+    <div style="text-align: center; padding: 60px 20px; background-color: #f7fafc; border-radius: 12px;">
+        <h2>🛒 Корзина пуста</h2>
+        <p>Добавьте игры в корзину, чтобы начать покупки</p>
+        <a href="/" class="btn">Перейти в каталог</a>
+    </div>
+{% endif %}
+{% endblock %}

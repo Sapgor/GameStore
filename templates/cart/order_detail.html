@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Заказ #{{ order.id }} - GameStore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 Заказ #{{ order.id }}</h1>
+    <p>Статус:
+        <span style="
+            {% if order.status == 'pending' %}color: #ed8936;
+            {% elif order.status == 'paid' %}color: #48bb78;
+            {% elif order.status == 'shipped' %}color: #4299e1;
+            {% elif order.status == 'cancelled' %}color: #f56565;
+            {% endif %}">
+            {% if order.status == 'pending' %}Ожидает оплаты
+            {% elif order.status == 'paid' %}Оплачен
+            {% elif order.status == 'shipped' %}Отправлен
+            {% elif order.status == 'cancelled' %}Отменён
+            {% endif %}
+        </span>
+    </p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div style="padding: 12px; border-radius: 8px; margin-bottom: 15px;
+                    background-color: {% if message.tags == 'error' %}#fed7d7{% else %}#c6f6d5{% endif %};
+                    color: {% if message.tags == 'error' %}#742a2a{% else %}#276749{% endif %};">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+            <div>
+                <h3>📦 Детали заказа</h3>
+                <p><strong>Дата создания:</strong> {{ order.created_at|date:"d.m.Y H:i" }}</p>
+                {% if order.paid_at %}
+                    <p><strong>Дата оплаты:</strong> {{ order.paid_at|date:"d.m.Y H:i" }}</p>
+                {% endif %}
+            </div>
+            <div style="text-align: right;">
+                <h3 style="margin: 0; color: var(--primary-color);">₽{{ order.total_amount }}</h3>
+                <p style="margin: 5px 0 0 0; color: #718096;">Итоговая сумма</p>
+            </div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid var(--border-color);">
+                    <th style="padding: 12px; text-align: left;">Игра</th>
+                    <th style="padding: 12px; text-align: center;">Цена за шт.</th>
+                    <th style="padding: 12px; text-align: center;">Количество</th>
+                    <th style="padding: 12px; text-align: center;">Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 12px;">
+                            <strong>{{ item.game.title }}</strong><br>
+                            <small style="color: #718096;">{{ item.game.developer.name }}</small>
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            ₽{{ item.price_at_purchase }}
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            {{ item.quantity }}
+                        </td>
+                        <td style="padding: 12px; text-align: center; font-weight: bold;">
+                            ₽{{ item.item_total }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="display: flex; gap: 15px; margin-top: 20px;">
+    <a href="/" class="btn btn-secondary">Продолжить покупки</a>
+    <a href="{% url 'cart' %}" class="btn">Моя корзина</a>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Мои заказы - GameStore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📦 Мои заказы</h1>
+    <p>История ваших покупок в GameStore</p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div style="padding: 12px; border-radius: 8px; margin-bottom: 15px;
+                    background-color: {% if message.tags == 'error' %}#fed7d7{% else %}#c6f6d5{% endif %};
+                    color: {% if message.tags == 'error' %}#742a2a{% else %}#276749{% endif %};">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+{% if orders %}
+    <div class="orders-list">
+        {% for order in orders %}
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 300px;">
+                            <h3 style="margin: 0 0 10px 0;">
+                                Заказ #{{ order.id }}
+                                <span style="
+                                    {% if order.status == 'pending' %}color: #ed8936;
+                                    {% elif order.status == 'paid' %}color: #48bb78;
+                                    {% elif order.status == 'shipped' %}color: #4299e1;
+                                    {% elif order.status == 'cancelled' %}color: #f56565;
+                                    {% endif %}">
+                                    {% if order.status == 'pending' %}⏳ Ожидает оплаты
+                                    {% elif order.status == 'paid' %}✅ Оплачен
+                                    {% elif order.status == 'shipped' %}🚚 Отправлен
+                                    {% elif order.status == 'cancelled' %}❌ Отменён
+                                    {% endif %}
+                                </span>
+                            </h3>
+                            <p style="margin: 5px 0; color: #718096;">
+                                <strong>Дата:</strong> {{ order.created_at|date:"d.m.Y H:i" }}
+                            </p>
+                            <p style="margin: 5px 0; color: #718096;">
+                                <strong>Товаров:</strong> {{ order.items.count }}
+                            </p>
+                        </div>
+                        <div style="text-align: right; min-width: 150px;">
+                            <h3 style="margin: 0; color: var(--primary-color); font-size: 1.5rem;">
+                                ₽{{ order.total_amount }}
+                            </h3>
+                            <a href="{% url 'order_detail' order.id %}" class="btn btn-sm" style="margin-top: 10px;">
+                                👁️ Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div style="text-align: center; padding: 60px 20px; background-color: #f7fafc; border-radius: 12px;">
+        <h2>📭 У вас пока нет заказов</h2>
+        <p>Совершите первую покупку в нашем магазине</p>
+        <a href="/" class="btn">Перейти в каталог</a>
+    </div>
+{% endif %}
+{% endblock %}

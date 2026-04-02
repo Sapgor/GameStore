@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Регистрация - GameStore{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 60px auto;">
+    <div class="card">
+        <div class="card-body">
+            <h2 style="text-align: center; margin-bottom: 30px;">📝 Регистрация</h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="padding: 12px; border-radius: 8px; margin-bottom: 15px;
+                                background-color: {% if message.tags == 'error' %}#fed7d7{% else %}#c6f6d5{% endif %};
+                                color: {% if message.tags == 'error' %}#742a2a{% else %}#276749{% endif %};">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Логин *</label>
+                            <input type="text" name="username" class="form-control" required
+                                   value="{{ form.username.value|default_if_none:'' }}">
+                            {% if form.username.errors %}
+                                <div class="form-error">{{ form.username.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Email *</label>
+                            <input type="email" name="email" class="form-control" required
+                                   value="{{ form.email.value|default_if_none:'' }}">
+                            {% if form.email.errors %}
+                                <div class="form-error">{{ form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Пароль *</label>
+                            <input type="password" name="password1" class="form-control" required>
+                            {% if form.password1.errors %}
+                                <div class="form-error">{{ form.password1.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Подтвердите пароль *</label>
+                            <input type="password" name="password2" class="form-control" required>
+                            {% if form.password2.errors %}
+                                <div class="form-error">{{ form.password2.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Телефон</label>
+                    <input type="tel" name="phone" class="form-control" placeholder="+7 (999) 123-45-67"
+                           value="{{ form.phone.value|default_if_none:'' }}">
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn btn-block">Зарегистрироваться</button>
+                </div>
+            </form>
+
+            <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

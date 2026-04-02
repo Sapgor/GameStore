@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Оформление заказа - GameStore{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>💳 Оформление заказа</h1>
+    <p>Проверьте детали заказа перед подтверждением</p>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div style="padding: 12px; border-radius: 8px; margin-bottom: 15px;
+                    background-color: {% if message.tags == 'error' %}#fed7d7{% else %}#c6f6d5{% endif %};
+                    color: {% if message.tags == 'error' %}#742a2a{% else %}#276749{% endif %};">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div style="display: flex; gap: 30px;">
+    <!-- Левая колонка: Детали заказа -->
+    <div style="flex: 2;">
+        <div class="card">
+            <div class="card-body">
+                <h3 style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">
+                    📦 Состав заказа
+                </h3>
+
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--border-color);">
+                            <th style="padding: 12px; text-align: left;">Игра</th>
+                            <th style="padding: 12px; text-align: center;">Цена</th>
+                            <th style="padding: 12px; text-align: center;">Количество</th>
+                            <th style="padding: 12px; text-align: center;">Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr style="border-bottom: 1px solid var(--border-color);">
+                                <td style="padding: 12px;">
+                                    <strong>{{ item.game.title }}</strong><br>
+                                    <small style="color: #718096;">{{ item.game.developer.name }}</small>
+                                </td>
+                                <td style="padding: 12px; text-align: center;">
+                                    ₽{{ item.game.price }}
+                                </td>
+                                <td style="padding: 12px; text-align: center;">
+                                    {{ item.quantity }}
+                                </td>
+                                <td style="padding: 12px; text-align: center; font-weight: bold;">
+                                    ₽{{ item.total_price }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px;">
+            <div class="card-body">
+                <h3 style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">
+                    📍 Информация о доставке
+                </h3>
+
+                <div style="background-color: #f7fafc; padding: 15px; border-radius: 8px;">
+                    <p><strong>📧 Email:</strong> {{ user.email }}</p>
+                    <p><strong>👤 Имя:</strong> {{ user.first_name|default:"Не указано" }}</p>
+                    <p><strong>👤 Фамилия:</strong> {{ user.last_name|default:"Не указано" }}</p>
+                    <p><strong>📱 Телефон:</strong> {{ user.phone|default:"Не указан" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Правая колонка: Итоговая сумма и оплата -->
+    <div style="flex: 1;">
+        <div class="card">
+            <div class="card-body">
+                <h3 style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">
+                    💰 Итого к оплате
+                </h3>
+
+                <div style="background-color: #f7fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Товаров:</span>
+                        <strong>{{ cart.total_items }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Сумма заказа:</span>
+                        <strong>₽{{ cart.total_price }}</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Доставка:</span>
+                        <strong>₽0</strong> (Бесплатно)
+                    </div>
+                    <hr style="border-color: var(--border-color); margin: 15px 0;">
+                    <div style="display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: bold; color: var(--primary-color);">
+                        <span>Итого:</span>
+                        <span>₽{{ cart.total_price }}</span>
+                    </div>
+                </div>
+
+                <h4 style="margin-bottom: 15px;">💳 Способ оплаты</h4>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 8px;">
+                            <input type="radio" name="payment_method" value="card" checked>
+                            <strong>Банковская карта</strong>
+                        </label>
+                        <small style="color: #718096; margin-left: 25px;">Visa, MasterCard, Мир</small>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 8px;">
+                            <input type="radio" name="payment_method" value="online">
+                            <strong>Онлайн-оплата</strong>
+                        </label>
+                        <small style="color: #718096; margin-left: 25px;">ЮMoney, QIWI, СБП</small>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="display: block; margin-bottom: 8px;">
+                            <input type="radio" name="payment_method" value="cash">
+                            <strong>Наличными при получении</strong>
+                        </label>
+                    </div>
+
+                    <div style="background-color: #fff3cd; padding: 12px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #ffc107;">
+                        <strong>⚠️ Внимание:</strong><br>
+                        После подтверждения заказа изменение невозможно.
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-block" style="margin-bottom: 10px;">
+                        ✅ Подтвердить заказ
+                    </button>
+
+                    <a href="{% url 'cart' %}" class="btn btn-secondary btn-block">
+                        ← Вернуться в корзину
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

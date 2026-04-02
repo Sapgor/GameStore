@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Профиль - GameStore{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 40px auto;">
+    <div class="card">
+        <div class="card-body">
+            <h2 style="text-align: center; margin-bottom: 30px;">👤 Мой профиль</h2>
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 30px; padding: 20px; background-color: #f7fafc; border-radius: 8px;">
+                <div>
+                    <h3 style="margin: 0 0 10px 0; color: var(--primary-color);">{{ user.username }}</h3>
+                    <p style="margin: 0; color: #4a5568;">{{ user.email }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="margin: 0; color: #4a5568;">
+                        <strong>Дата регистрации:</strong><br>
+                        {{ user.date_joined|date:"d.m.Y H:i" }}
+                    </p>
+                    <p style="margin: 5px 0 0 0; color: #4a5568;">
+                        <strong>Последний вход:</strong><br>
+                        {{ user.last_login|date:"d.m.Y H:i" }}
+                    </p>
+                </div>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="padding: 12px; border-radius: 8px; margin-bottom: 15px;
+                                background-color: {% if message.tags == 'error' %}#fed7d7{% else %}#c6f6d5{% endif %};
+                                color: {% if message.tags == 'error' %}#742a2a{% else %}#276749{% endif %};">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <h3 style="margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">Основная информация</h3>
+
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Имя</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="form-error">{{ form.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Фамилия</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="form-error">{{ form.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Email *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="form-error">{{ form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">Телефон</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}
+                                <div class="form-error">{{ form.phone.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 40px 0 20px 0; padding-bottom: 10px; border-bottom: 2px solid var(--border-color);">Настройки интерфейса</h3>
+
+                <div class="row">
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="form-label">Тема интерфейса</label>
+                            <select name="theme" class="form-control">
+                                <option value="light" {% if form.theme.value == 'light' %}selected{% endif %}>Светлая</option>
+                                <option value="dark" {% if form.theme.value == 'dark' %}selected{% endif %}>Тёмная</option>
+                            </select>
+                            {% if form.theme.errors %}
+                                <div class="form-error">{{ form.theme.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="form-label">Формат даты</label>
+                            {{ form.date_format }}
+                            {% if form.date_format.errors %}
+                                <div class="form-error">{{ form.date_format.errors }}</div>
+                            {% endif %}
+                            <small style="color: #718096;">Пример: %d.%m.%Y</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="form-group">
+                            <label class="form-label">Элементов на странице</label>
+                            {{ form.items_per_page }}
+                            {% if form.items_per_page.errors %}
+                                <div class="form-error">{{ form.items_per_page.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="btn btn-success btn-block">💾 Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
